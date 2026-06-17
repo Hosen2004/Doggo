@@ -1,0 +1,14 @@
+# Kun Doggo-filerne skal til GitHub. Resten ignoreres:
+# Reden-projektet
+index.html
+app.js
+data.js
+boliger-data.js
+hent-boliger.js
+style.css
+# Lokale/midlertidige ting
+.claude/
+doggo-deploy/
+DEPLOY.md
+server/doggo.db
+.DS_Store
