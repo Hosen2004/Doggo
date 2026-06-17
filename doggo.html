@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Doggo</title>
+<meta name="theme-color" content="#7cc1ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Doggo">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.6.0/dist/tabler-icons.min.css">
+<style>
+  :root{
+    --blue:#7cc1ff; --blue-soft:#e7f3ff; --blue-deep:#3d6fa6;
+    --pink:#ffb3d2; --pink-soft:#ffe7f1; --pink-deep:#b65d83;
+    --ink:#3c4a5a; --muted:#8595a6; --line:#eef2f7; --card:#ffffff;
+    --ok:#46c69a; --warn:#f5a623; --amber:#f5a623;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{font-family:'Nunito',sans-serif; color:var(--ink);
+    background:linear-gradient(160deg,#eaf4ff 0%,#fff0f6 100%);
+    min-height:100vh; min-height:100dvh; display:flex; justify-content:center;}
+  .phone{width:100%; max-width:440px; min-height:100vh; min-height:100dvh; background:linear-gradient(180deg,#f6fbff 0%,#fff6fa 100%);
+    position:relative; display:flex; flex-direction:column; box-shadow:0 0 60px rgba(124,193,255,.25);}
+
+  header{position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:14px 18px; padding-top:calc(14px + env(safe-area-inset-top)); background:rgba(255,255,255,.85); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  .logo{display:flex; align-items:center; gap:8px; font-weight:800; font-size:22px; color:var(--blue-deep);}
+  .logo i{font-size:26px; color:var(--pink);}
+  .hicons{display:flex; gap:14px; font-size:23px; color:var(--muted);}
+  .hicons i{cursor:pointer;}
+
+  main{flex:1; padding-bottom:calc(90px + env(safe-area-inset-bottom));}
+  .screen{display:none; animation:fade .25s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .stories{display:flex; gap:14px; padding:14px 16px 6px; overflow-x:auto;}
+  .stories::-webkit-scrollbar{display:none;}
+  .story{flex:0 0 auto; text-align:center; width:62px; cursor:pointer;}
+  .story .ring{width:62px; height:62px; border-radius:50%; padding:3px;
+    background:linear-gradient(135deg,var(--blue),var(--pink));}
+  .story img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid #fff; background:var(--blue-soft);}
+  .story span{display:block; font-size:11px; margin-top:4px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+  .post{background:var(--card); margin:14px 16px; border-radius:22px; overflow:hidden; box-shadow:0 6px 22px rgba(120,150,180,.10);}
+  .post-top{display:flex; align-items:center; gap:10px; padding:12px 14px;}
+  .post-top img{width:42px; height:42px; border-radius:50%; object-fit:cover; background:var(--pink-soft);}
+  .post-top .nm{font-weight:700; font-size:15px;}
+  .post-top .sub{font-size:12px; color:var(--muted);}
+  .post-top .follow{margin-left:auto; font-size:13px; font-weight:700; color:var(--blue-deep); border:1.5px solid var(--blue); background:var(--blue-soft); padding:5px 12px; border-radius:20px; cursor:pointer;}
+  .post-top .follow.on{background:var(--blue); color:#fff;}
+  .photo{width:100%; aspect-ratio:1/1; object-fit:cover; background:var(--blue-soft); display:block;}
+  .route{display:flex; border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .route div{flex:1; text-align:center; padding:10px 0;}
+  .route b{display:block; font-size:16px; font-weight:800;}
+  .route span{font-size:11px; color:var(--muted);}
+  .actions{display:flex; align-items:center; gap:18px; padding:11px 16px 4px; font-size:26px; color:var(--ink);}
+  .actions i{cursor:pointer; transition:transform .15s;}
+  .actions i:active{transform:scale(1.3);}
+  .actions .like.on{color:var(--pink);}
+  .actions .heart-cnt,.actions .cmt-cnt{font-size:14px; font-weight:700; margin-left:-12px;}
+  .caption{padding:2px 16px 6px; font-size:14px; line-height:1.45;}
+  .caption b{font-weight:800;}
+  .cmt-list{padding:0 16px 8px;}
+  .cmt-list .c{font-size:13.5px; margin:4px 0; line-height:1.4;}
+  .cmt-list .c b{font-weight:800;}
+  .cmt-box{display:flex; gap:8px; padding:8px 12px 12px;}
+  .cmt-box input{flex:1; border:1px solid var(--line); background:#f8fbff; border-radius:20px; padding:9px 14px; font-family:inherit; font-size:13.5px; outline:none;}
+  .cmt-box input:focus{border-color:var(--blue);}
+  .cmt-box button{border:none; background:none; color:var(--blue-deep); font-weight:800; font-size:14px; cursor:pointer; padding:0 6px;}
+
+  .pad{padding:18px 16px;}
+  h2.title{font-size:21px; font-weight:800; margin-bottom:4px;}
+  .lead{color:var(--muted); font-size:14px; margin-bottom:16px; line-height:1.5;}
+  .back{display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:800; color:var(--blue-deep); background:none; border:none; cursor:pointer; margin-bottom:14px; font-family:inherit;}
+  .back i{font-size:20px;}
+
+  .map{position:relative; height:300px; border-radius:22px; overflow:hidden; box-shadow:0 6px 22px rgba(120,150,180,.12);}
+  .map .pill{position:absolute; top:12px; left:12px; background:#fff; border-radius:16px; padding:7px 13px; font-size:13px; font-weight:700; display:flex; gap:6px; align-items:center; box-shadow:0 3px 12px rgba(0,0,0,.1);}
+  .pill .dot{width:9px; height:9px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 4px rgba(70,198,154,.25);}
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+  .stat{background:#fff; border-radius:18px; padding:14px 16px; box-shadow:0 4px 16px rgba(120,150,180,.08);}
+  .stat span{font-size:12px; color:var(--muted);}
+  .stat b{display:block; font-size:24px; font-weight:800; margin-top:2px;}
+  .alert{display:flex; gap:10px; align-items:center; margin-top:14px; background:var(--pink-soft); color:var(--pink-deep); border-radius:16px; padding:12px 14px; font-size:13.5px; font-weight:600;}
+  .alert i{font-size:22px;}
+  .ring-card{display:flex; align-items:center; gap:18px; background:#fff; border-radius:22px; padding:18px; margin-top:14px; box-shadow:0 4px 16px rgba(120,150,180,.08);}
+
+  /* marked hub */
+  .mcard{display:flex; align-items:center; gap:14px; background:#fff; border-radius:20px; padding:16px; margin-bottom:14px; box-shadow:0 4px 16px rgba(120,150,180,.08); cursor:pointer; border:1px solid transparent;}
+  .mcard:active{transform:scale(.99);}
+  .mcard .ic{width:54px; height:54px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:28px; color:#fff; flex:0 0 auto;}
+  .mcard b{font-size:16px; display:block;}
+  .mcard span{font-size:13px; color:var(--muted);}
+  .mcard .chev{margin-left:auto; color:var(--muted); font-size:24px;}
+
+  .chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:14px;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:0 0 auto; border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:18px; padding:7px 15px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;}
+  .chip.on{background:var(--blue); color:#fff; border-color:var(--blue);}
+
+  /* sitter */
+  .sitter{background:#fff; border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:0 4px 14px rgba(120,150,180,.07);}
+  .sitter .row1{display:flex; align-items:center; gap:12px;}
+  .sitter .av{width:50px; height:50px; border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; color:#fff;}
+  .sitter .nm{font-weight:800; font-size:15px;}
+  .sitter .meta{font-size:12.5px; color:var(--muted); margin-top:1px;}
+  .sitter .meta .ti-star-filled{color:var(--amber); font-size:13px; vertical-align:-1px;}
+  .sitter .price{margin-left:auto; text-align:right; font-weight:800; font-size:16px; flex:0 0 auto;}
+  .sitter .price small{display:block; font-size:11px; color:var(--muted); font-weight:400;}
+  .sitter .bio{font-size:13px; margin:9px 0 9px; line-height:1.4;}
+  .sitter .foot{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .tag{display:inline-block; background:var(--blue-soft); color:var(--blue-deep); font-size:11px; font-weight:700; padding:4px 10px; border-radius:12px;}
+  .book{margin-left:auto; border:none; background:var(--blue); color:#fff; font-weight:800; font-size:13px; padding:9px 18px; border-radius:14px; cursor:pointer; font-family:inherit;}
+
+  /* food shop */
+  .prod-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .prod{background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 4px 14px rgba(120,150,180,.07); display:flex; flex-direction:column;}
+  .prod .tile{height:120px; overflow:hidden; background:#f4f8fc;}
+  .prod .tile img{width:100%; height:100%; object-fit:cover; display:block;}
+  .prod .info{padding:10px 12px 12px; display:flex; flex-direction:column; flex:1;}
+  .prod .pn{font-weight:700; font-size:14px; line-height:1.25;}
+  .prod .pd{font-size:12px; color:var(--muted); margin:2px 0 8px;}
+  .prod .prow{display:flex; align-items:center; justify-content:space-between; margin-top:auto;}
+  .prod .pp{font-weight:800; font-size:15px;}
+  .add{border:none; width:34px; height:34px; border-radius:12px; background:var(--blue); color:#fff; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .add:active{transform:scale(.92);}
+  .cart-bar{display:none; align-items:center; gap:10px; background:var(--ink); color:#fff; border-radius:18px; padding:15px 18px; margin-top:16px; font-weight:800; cursor:pointer; font-size:15px;}
+  .cart-bar.show{display:flex;}
+  .cart-bar .ct{margin-left:auto;}
+  .cart-bar i{font-size:21px;}
+  .sub-banner{display:flex; align-items:center; gap:12px; background:linear-gradient(135deg,var(--blue-soft),var(--pink-soft)); border-radius:18px; padding:11px 13px; margin-bottom:14px; cursor:pointer;}
+  .sub-banner img{width:50px; height:50px; border-radius:12px; object-fit:cover; flex:0 0 auto;}
+  .sub-banner b{font-size:14.5px; display:block;} .sub-banner span{font-size:12.5px; color:var(--muted);}
+  .sub-banner .chev{margin-left:auto; color:var(--blue-deep); font-size:22px;}
+  .sub-hero img{width:100%; height:200px; object-fit:cover; border-radius:22px; display:block; box-shadow:0 6px 22px rgba(120,150,180,.12);}
+  .inc{display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:11px 12px; margin-top:11px; box-shadow:0 3px 12px rgba(120,150,180,.07);}
+  .inc img{width:54px; height:54px; border-radius:12px; object-fit:cover; flex:0 0 auto;}
+  .inc b{font-size:14.5px; display:block;} .inc span{font-size:12.5px; color:var(--muted);}
+
+  /* premium / collar */
+  .hero{background:linear-gradient(135deg,var(--blue-soft),var(--pink-soft)); border-radius:26px; padding:22px; text-align:center; box-shadow:0 8px 26px rgba(120,150,180,.12);}
+  .hero .tag2{display:inline-block; background:var(--pink); color:#fff; font-size:12px; font-weight:800; padding:5px 14px; border-radius:20px; letter-spacing:.3px;}
+  .hero h3{font-size:24px; font-weight:800; margin:12px 0 2px;}
+  .hero p{color:var(--muted); font-size:14px;}
+  .collar-svg{margin:4px auto 0; display:block;}
+  .cust-h{font-size:14px; font-weight:800; margin:18px 0 9px; text-align:left;}
+  .swatches{display:flex; gap:12px;}
+  .swatch{width:38px; height:38px; border-radius:50%; cursor:pointer; box-shadow:0 0 0 1px var(--line);}
+  .swatch.on{box-shadow:0 0 0 3px var(--blue-deep);}
+  .spills{display:flex; gap:8px;}
+  .spill{flex:1; text-align:center; padding:11px; border:1.5px solid var(--line); border-radius:14px; font-weight:800; font-size:15px; cursor:pointer; font-family:inherit; background:#fff; color:var(--ink);}
+  .spill.on{border-color:var(--blue); background:var(--blue-soft); color:var(--blue-deep);}
+  .engrave-input{width:100%; border:1px solid var(--line); background:#fff; border-radius:14px; padding:12px 14px; font-family:inherit; font-size:15px; outline:none; color:var(--ink);}
+  .engrave-input:focus{border-color:var(--blue);}
+  .feat{display:flex; gap:12px; align-items:flex-start; background:#fff; border-radius:16px; padding:13px 15px; margin-top:11px; box-shadow:0 3px 12px rgba(120,150,180,.07);}
+  .feat i{font-size:24px; color:var(--blue-deep); flex:0 0 auto; width:30px; text-align:center;}
+  .feat b{font-size:15px; display:block;}
+  .feat span{font-size:13px; color:var(--muted); line-height:1.4;}
+  .price-row{display:flex; align-items:baseline; justify-content:center; gap:8px; margin-top:18px;}
+  .price-row .big{font-size:34px; font-weight:800;}
+  .price-row .old{color:var(--muted); text-decoration:line-through; font-size:16px;}
+  .order{width:100%; margin-top:14px; border:none; border-radius:18px; padding:16px; font-family:inherit; font-size:17px; font-weight:800; color:#fff;
+    background:linear-gradient(135deg,var(--blue),var(--pink)); cursor:pointer; box-shadow:0 8px 20px rgba(255,150,200,.35);}
+  .order:active{transform:scale(.98);}
+  .perks{font-size:13px; color:var(--muted); text-align:center; margin-top:12px; line-height:1.7;}
+
+  /* vet */
+  .vet-top{display:flex; align-items:center; gap:12px; background:#fff; border-radius:20px; padding:14px; box-shadow:0 4px 16px rgba(120,150,180,.08);}
+  .vet-top .av{width:48px; height:48px; border-radius:50%; background:var(--blue-soft); display:flex; align-items:center; justify-content:center; color:var(--blue-deep); font-size:24px;}
+  .chat{margin:16px 0; display:flex; flex-direction:column; gap:10px;}
+  .bub{max-width:80%; padding:10px 14px; border-radius:18px; font-size:14px; line-height:1.4;}
+  .bub.me{align-self:flex-end; background:var(--blue); color:#fff; border-bottom-right-radius:5px;}
+  .bub.them{align-self:flex-start; background:#fff; border-bottom-left-radius:5px; box-shadow:0 3px 12px rgba(120,150,180,.1);}
+  .vet-box{display:flex; gap:8px;}
+  .vet-box input{flex:1; border:1px solid var(--line); background:#fff; border-radius:22px; padding:11px 16px; font-family:inherit; font-size:14px; outline:none;}
+  .vet-box input:focus{border-color:var(--blue);}
+  .vet-box button{width:46px; border:none; border-radius:50%; background:var(--blue); color:#fff; font-size:18px; cursor:pointer;}
+
+  /* profile */
+  .prof{text-align:center; padding-top:8px;}
+  .prof .big-av{width:96px; height:96px; border-radius:50%; object-fit:cover; margin:0 auto; border:4px solid #fff; box-shadow:0 6px 20px rgba(120,150,180,.2); background:var(--pink-soft); display:block;}
+  .prof h3{font-size:21px; font-weight:800; margin-top:10px;}
+  .prof .breed{color:var(--muted); font-size:14px;}
+  .prof-stats{display:flex; justify-content:center; gap:34px; margin:16px 0;}
+  .prof-stats b{display:block; font-size:20px; font-weight:800;}
+  .prof-stats span{font-size:12px; color:var(--muted);}
+  .badge{display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg,var(--blue),var(--pink)); color:#fff; font-weight:800; font-size:13px; padding:7px 16px; border-radius:20px;}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-top:16px;}
+  .grid3 img{width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:10px; background:var(--blue-soft);}
+
+  nav{position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:440px; z-index:30;
+    display:flex; align-items:center; justify-content:space-around; padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.92); backdrop-filter:blur(12px); border-top:1px solid var(--line);}
+  nav button{border:none; background:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit; font-size:10px; font-weight:700; color:var(--muted); flex:1;}
+  nav button i{font-size:25px;}
+  nav button.on{color:var(--blue-deep);}
+  nav .center{flex:0 0 auto;}
+  nav .center .fab{width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--pink)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 6px 18px rgba(255,150,200,.4); margin-top:-22px;}
+
+  .toast{position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:12px 20px; border-radius:24px; font-weight:700; font-size:14px; opacity:0; transition:.3s; z-index:50; pointer-events:none; max-width:90%; text-align:center;}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* I dag (stimulering) */
+  .today-head{display:flex; align-items:center; gap:12px; margin-bottom:16px;}
+  .t-av{width:54px; height:54px; border-radius:50%; object-fit:cover; background:var(--pink-soft); flex:0 0 auto;}
+  .t-hi{font-size:19px; font-weight:800;}
+  .t-sub{font-size:13.5px; color:var(--muted); margin-top:2px; line-height:1.35;}
+  .meter-card{display:flex; align-items:center; gap:16px; background:#fff; border-radius:22px; padding:16px 18px; box-shadow:0 6px 22px rgba(120,150,180,.10);}
+  .meter-wrap{position:relative; width:118px; height:118px; flex:0 0 auto;}
+  .meter-mid{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .meter-mid b{font-size:25px; font-weight:800; line-height:1;}
+  .meter-mid span{font-size:11px; color:var(--muted); margin-top:2px;}
+  .meter-info b{font-size:16px; display:block;}
+  .meter-info span{font-size:13px; color:var(--muted); line-height:1.4; display:block; margin-top:3px;}
+  .streak{display:inline-flex; align-items:center; gap:7px; background:var(--pink-soft); color:var(--pink-deep); font-weight:800; font-size:14px; padding:8px 15px; border-radius:18px; margin:16px 0 0;}
+  .sec-h{font-size:16px; font-weight:800; margin:18px 0 10px;}
+  .plan-item{display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:12px; margin-bottom:10px; box-shadow:0 3px 12px rgba(120,150,180,.07);}
+  .plan-item .chk{width:30px; height:30px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:transparent; flex:0 0 auto; cursor:pointer; font-size:18px;}
+  .plan-item.done .chk{background:var(--ok); border-color:var(--ok); color:#fff;}
+  .plan-item.done .pi-body b{text-decoration:line-through; color:var(--muted);}
+  .pi-body{display:flex; align-items:center; gap:11px; flex:1; cursor:pointer; min-width:0;}
+  .pi-ic{width:40px; height:40px; border-radius:12px; background:var(--blue-soft); color:var(--blue-deep); display:flex; align-items:center; justify-content:center; font-size:22px; flex:0 0 auto;}
+  .pi-body b{font-size:14.5px; display:block;}
+  .pi-body span{font-size:12px; color:var(--muted);}
+  .ghost-btn{width:100%; margin-top:8px; border:1.5px solid var(--blue); background:var(--blue-soft); color:var(--blue-deep); font-family:inherit; font-weight:800; font-size:15px; padding:13px; border-radius:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;}
+  /* Aktiviteter */
+  .act-card{display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:12px; margin-bottom:10px; box-shadow:0 3px 12px rgba(120,150,180,.07); cursor:pointer;}
+  .ac-ic{width:46px; height:46px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:24px; flex:0 0 auto; background:var(--blue-soft); color:var(--blue-deep);}
+  .ac-body{flex:1; min-width:0;} .ac-body b{font-size:14.5px; display:block;} .ac-body span{font-size:12px; color:var(--muted);}
+  .ac-chev{color:var(--muted); font-size:22px;}
+  .ac-done{color:var(--ok); font-size:22px;}
+  .ad-ic{width:64px; height:64px; border-radius:18px; background:linear-gradient(135deg,var(--blue),var(--pink)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:32px;}
+  .ad-meta{display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin:8px 0 12px; font-weight:700;}
+  .ad-desc{font-size:14.5px; line-height:1.55;}
+  .ad-steps{margin:6px 0 14px; padding-left:20px; font-size:14px; line-height:1.7;}
+  .ad-why{display:flex; gap:8px; align-items:flex-start; background:var(--pink-soft); color:var(--pink-deep); border-radius:14px; padding:11px 13px; font-size:13.5px; font-weight:600;}
+  .ad-why i{font-size:18px; flex:0 0 auto;}
+  .qlinks{display:flex; gap:10px; margin-top:16px;}
+  .qlink{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; background:#fff; border-radius:16px; padding:14px; box-shadow:0 3px 12px rgba(120,150,180,.07); cursor:pointer; font-weight:700; font-size:13px;}
+  .qlink i{font-size:24px; color:var(--blue-deep);}
+  /* rediger hund */
+  .field{margin-bottom:14px; text-align:left;}
+  .field label{display:block; font-size:13px; font-weight:700; color:var(--muted); margin-bottom:6px;}
+  .field input{width:100%; border:1px solid var(--line); background:#fff; border-radius:14px; padding:12px 14px; font-family:inherit; font-size:15px; outline:none; color:var(--ink);}
+  .field input:focus{border-color:var(--blue);}
+  .photo-pick{display:flex; flex-direction:column; align-items:center; gap:10px; margin:6px 0 18px;}
+  .photo-pick img{width:96px; height:96px; border-radius:50%; object-fit:cover; background:var(--pink-soft); border:4px solid #fff; box-shadow:0 6px 20px rgba(120,150,180,.2);}
+  .photo-pick button{border:1.5px solid var(--blue); background:var(--blue-soft); color:var(--blue-deep); font-weight:800; font-size:13px; padding:8px 16px; border-radius:16px; cursor:pointer; font-family:inherit;}
+  .edit-chip{border:1px solid var(--line); background:#fff; color:var(--blue-deep); border-radius:18px; padding:8px 16px; font-size:13px; font-weight:800; cursor:pointer; font-family:inherit; margin-top:12px;}
+  /* auth gate */
+  .auth-gate{position:fixed; inset:0; z-index:100; background:linear-gradient(160deg,#eaf4ff,#fff0f6); display:flex; align-items:center; justify-content:center; padding:20px;}
+  .auth-card{width:100%; max-width:360px; background:#fff; border-radius:24px; padding:26px 22px; box-shadow:0 12px 40px rgba(120,150,180,.18); text-align:center;}
+  .auth-logo{font-size:30px; font-weight:800; color:var(--blue-deep); display:flex; align-items:center; justify-content:center; gap:8px;}
+  .auth-logo i{color:var(--pink); font-size:32px;}
+  .auth-tag{color:var(--muted); font-size:14px; margin:4px 0 18px;}
+  .auth-tabs{display:flex; background:var(--blue-soft); border-radius:14px; padding:4px; margin-bottom:18px;}
+  .auth-tab{flex:1; padding:9px; border-radius:11px; font-weight:800; font-size:14px; color:var(--muted); cursor:pointer;}
+  .auth-tab.on{background:#fff; color:var(--blue-deep); box-shadow:0 2px 8px rgba(120,150,180,.12);}
+  .auth-card h2{font-size:18px; font-weight:800; margin-bottom:14px; text-align:left;}
+  .auth-err{color:var(--pink-deep); font-size:13px; font-weight:700; min-height:18px; margin:4px 0; text-align:left;}
+  .auth-switch{margin-top:14px; font-size:14px; color:var(--muted); cursor:pointer;}
+  .auth-switch b{color:var(--blue-deep);}
+  .auth-guest{margin-top:14px; font-size:13px; color:var(--muted); cursor:pointer; text-decoration:underline;}
+  /* composer */
+  .composer{display:none; align-items:center; gap:10px; background:#fff; margin:14px 16px 0; border-radius:18px; padding:10px 12px; box-shadow:0 3px 12px rgba(120,150,180,.07);}
+  .composer img{width:38px; height:38px; border-radius:50%; object-fit:cover; background:var(--pink-soft); flex:0 0 auto;}
+  .composer input{flex:1; border:1px solid var(--line); background:#f8fbff; border-radius:18px; padding:9px 14px; font-family:inherit; font-size:13.5px; outline:none;}
+  .composer button{border:none; background:var(--blue); color:#fff; font-weight:800; font-size:13px; padding:9px 14px; border-radius:14px; cursor:pointer; font-family:inherit;}
+  /* story-viewer */
+  .story .ring{position:relative;}
+  .story-add{position:absolute; bottom:-1px; right:-1px; width:20px; height:20px; border-radius:50%; background:var(--blue); border:2px solid #fff; color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px;}
+  .story-viewer{position:fixed; inset:0; z-index:200; background:#0b0f14; display:flex; align-items:center; justify-content:center;}
+  .sv-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+  .sv-shade{position:absolute; top:0; left:0; right:0; height:140px; background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0)); z-index:1;}
+  .sv-bars{position:absolute; top:0; left:0; right:0; display:flex; gap:4px; padding:calc(12px + env(safe-area-inset-top)) 12px 0; z-index:3;}
+  .sv-bar{flex:1; height:3px; border-radius:3px; background:rgba(255,255,255,.35); overflow:hidden;}
+  .sv-fill{height:100%; background:#fff; width:0;}
+  .sv-head{position:absolute; top:calc(24px + env(safe-area-inset-top)); left:0; right:0; display:flex; align-items:center; gap:10px; padding:0 14px; z-index:3;}
+  .sv-head img{width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #fff; background:#333;}
+  .sv-head .nm2{color:#fff; font-weight:800; font-size:15px;}
+  .sv-head .sub2{color:rgba(255,255,255,.85); font-size:12px;}
+  .sv-head .ti-x{margin-left:auto; color:#fff; font-size:28px; cursor:pointer;}
+  .sv-tap{position:absolute; top:0; bottom:0; width:50%; z-index:2; cursor:pointer;}
+  .sv-tap.left{left:0;} .sv-tap.right{right:0;}
+  /* mobil-hærdning */
+  html{ -webkit-text-size-adjust:100%; }
+  @media (max-width:480px){
+    .phone{ box-shadow:none; }
+    /* iOS zoomer ind hvis et felt er under 16px — tving 16px på telefoner */
+    input, textarea, select{ font-size:16px !important; }
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="logo"><i class="ti ti-paw"></i><span id="hdr">Doggo</span></div>
+    <div class="hicons"><i class="ti ti-heart"></i><i class="ti ti-send"></i></div>
+  </header>
+
+  <main>
+    <section class="screen active" id="s-today">
+      <div class="pad">
+        <div class="today-head">
+          <img id="todayAv" class="t-av" alt="Buster">
+          <div><div class="t-hi" id="todayHi">Hej Buster! 🐾</div><div class="t-sub" id="todayStatus"></div></div>
+        </div>
+        <div id="welcomeCard" style="display:none; align-items:center; gap:12px; background:linear-gradient(135deg,var(--blue-soft),var(--pink-soft)); border-radius:18px; padding:13px 15px; margin-bottom:14px; cursor:pointer;" onclick="openEditDog()">
+          <i class="ti ti-paw" style="font-size:24px; color:var(--blue-deep);"></i>
+          <div style="flex:1;"><b style="font-size:14.5px; display:block;">Gør appen til din egen 🐶</b><span style="font-size:12.5px; color:var(--muted);">Tilføj din hunds navn og billede</span></div>
+          <i class="ti ti-chevron-right" style="color:var(--blue-deep); font-size:22px;"></i>
+        </div>
+        <div class="meter-card">
+          <div class="meter-wrap">
+            <svg width="118" height="118" viewBox="0 0 118 118">
+              <circle cx="59" cy="59" r="50" fill="none" stroke="#eef2f7" stroke-width="12"/>
+              <circle id="meterRing" cx="59" cy="59" r="50" fill="none" stroke="url(#mg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 59 59)"/>
+              <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc1ff"/><stop offset="1" stop-color="#ffb3d2"/></linearGradient></defs>
+            </svg>
+            <div class="meter-mid"><b id="meterPct">0%</b><span>stimuleret</span></div>
+          </div>
+          <div class="meter-info"><b id="meterTitle"></b><span id="meterText"></span></div>
+        </div>
+        <div class="streak" id="streak"></div>
+        <h3 class="sec-h">Dagens plan</h3>
+        <div id="todayPlan"></div>
+        <button class="ghost-btn" onclick="go('activities')">Find flere aktiviteter <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </section>
+
+    <section class="screen" id="s-activities">
+      <div class="pad">
+        <h2 class="title">Aktiviteter 🧠</h2>
+        <p class="lead">Mental og fysisk stimulering — vælg efter tid og energi.</p>
+        <div class="chips" id="actChips"></div>
+        <div id="actList"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-actdetail">
+      <div class="pad">
+        <button class="back" onclick="go('activities')"><i class="ti ti-chevron-left"></i> Aktiviteter</button>
+        <div id="actDetail"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-feed">
+      <div class="stories" id="stories"></div>
+      <div class="composer" id="composer">
+        <img id="composerAv" alt="">
+        <input id="composerInput" placeholder="Del en tur med flokken..." onkeydown="if(event.key==='Enter')sharePost()">
+        <button onclick="sharePost()">Del</button>
+      </div>
+      <div id="feed"></div>
+    </section>
+
+    <section class="screen" id="s-map">
+      <div class="pad">
+        <h2 class="title" id="mapTitle">Hvor er Buster? 🐾</h2>
+        <p class="lead">Live GPS fra halsbåndet — opdateres hvert sekund.</p>
+        <div class="map">
+          <svg viewBox="0 0 410 300" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <rect width="410" height="300" fill="#e7f3ff"/>
+            <path d="M0 70 H410 M0 200 H410 M120 0 V300 M300 0 V300" stroke="#d4e8ff" stroke-width="10"/>
+            <path d="M40 270 Q90 210 120 165 T210 110 Q270 86 350 50" fill="none" stroke="#7cc1ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>
+            <circle cx="40" cy="270" r="7" fill="#b65d83"/>
+            <circle cx="350" cy="50" r="13" fill="#46c69a"/>
+            <circle cx="350" cy="50" r="6" fill="#fff"/>
+          </svg>
+          <div class="pill"><span class="dot"></span>Buster · Fælledparken</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><span>Gået i dag</span><b>3,1 km</b></div>
+          <div class="stat"><span>Aktivitet</span><b style="color:var(--ok)">68%</b></div>
+          <div class="stat"><span>Hvilepuls</span><b>74</b></div>
+          <div class="stat"><span>Søvn i nat</span><b>11 t</b></div>
+        </div>
+        <div class="alert"><i class="ti ti-shield-check"></i>Du får besked med det samme hvis Buster forlader trygshedszonen derhjemme.</div>
+        <div class="ring-card">
+          <svg width="74" height="74" viewBox="0 0 74 74">
+            <circle cx="37" cy="37" r="30" fill="none" stroke="#eef2f7" stroke-width="9"/>
+            <circle cx="37" cy="37" r="30" fill="none" stroke="#7cc1ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="188" stroke-dashoffset="60" transform="rotate(-90 37 37)"/>
+          </svg>
+          <div><b style="font-size:17px;">Godt gået i dag!</b><div style="color:var(--muted); font-size:13.5px; margin-top:2px;">Buster har nået 68% af sit aktivitetsmål. En tur mere, så er I i mål 🎾</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-market">
+      <div class="pad">
+        <h2 class="title">Marked 🛍️</h2>
+        <p class="lead">Alt til din hund — ét sted.</p>
+        <div class="mcard" style="border:2px solid var(--pink)" onclick="go('sub')">
+          <div class="ic" style="padding:0;overflow:hidden"><img src="assets/box_a.jpg" alt="Doggo Box" style="width:100%;height:100%;object-fit:cover"></div>
+          <div><b>Doggo Box <span style="font-size:10px;background:var(--pink);color:#fff;padding:2px 7px;border-radius:10px;vertical-align:1px">ABONNEMENT</span></b><span>Foder, kødben & legetøj — hver måned</span></div>
+          <i class="ti ti-chevron-right chev"></i>
+        </div>
+        <div class="mcard" onclick="go('shop')">
+          <div class="ic" style="background:linear-gradient(135deg,#7cc1ff,#b65d83)"><i class="ti ti-device-watch"></i></div>
+          <div><b>Doggo Halsbånd</b><span>GPS, aktivitet & dyrlæge · Premium</span></div>
+          <i class="ti ti-chevron-right chev"></i>
+        </div>
+        <div class="mcard" onclick="go('sitter')">
+          <div class="ic" style="background:linear-gradient(135deg,#ffb3d2,#b65d83)"><i class="ti ti-heart-handshake"></i></div>
+          <div><b>Hundepassere</b><span>Find en betroet passer i nærheden</span></div>
+          <i class="ti ti-chevron-right chev"></i>
+        </div>
+        <div class="mcard" onclick="go('food')">
+          <div class="ic" style="background:linear-gradient(135deg,#46c69a,#1d9e75)"><i class="ti ti-shopping-cart"></i></div>
+          <div><b>Hundemad & legetøj</b><span>Leveret til døren i morgen</span></div>
+          <i class="ti ti-chevron-right chev"></i>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-sitter">
+      <div class="pad">
+        <button class="back" onclick="go('market')"><i class="ti ti-chevron-left"></i> Marked</button>
+        <h2 class="title">Hundepassere</h2>
+        <p class="lead">Betroede passere tæt på dig — book på et øjeblik.</p>
+        <div class="chips" id="sitterChips">
+          <div class="chip on">I nærheden</div>
+          <div class="chip">Bedst bedømt</div>
+          <div class="chip">Billigst</div>
+          <div class="chip">Hvalpe</div>
+        </div>
+        <div id="sitterList"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-food">
+      <div class="pad">
+        <button class="back" onclick="go('market')"><i class="ti ti-chevron-left"></i> Marked</button>
+        <h2 class="title">Hundemad & legetøj</h2>
+        <p class="lead">Fri fragt over 299 kr · levering i morgen 🚚</p>
+        <div class="sub-banner" onclick="go('sub')">
+          <img src="assets/box_a.jpg" alt="Doggo Box">
+          <div><b>Doggo Box — spar 38%</b><span>Foder + kødben + legetøj hver måned</span></div>
+          <i class="ti ti-chevron-right chev"></i>
+        </div>
+        <div class="chips" id="foodChips"></div>
+        <div class="prod-grid" id="prodGrid"></div>
+        <div class="cart-bar" id="cartBar" onclick="checkout()">
+          <i class="ti ti-shopping-cart"></i><span id="cartText">Kurv</span><span class="ct" id="cartTotal">0 kr</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-sub">
+      <div class="pad">
+        <button class="back" onclick="go('market')"><i class="ti ti-chevron-left"></i> Marked</button>
+        <div class="sub-hero"><img src="assets/box_a.jpg" alt="Doggo Box"></div>
+        <div style="text-align:center; margin-top:14px;">
+          <span style="display:inline-block; background:var(--pink); color:#fff; font-size:12px; font-weight:800; padding:5px 14px; border-radius:20px; letter-spacing:.3px;">MÅNEDLIGT ABONNEMENT</span>
+          <h2 class="title" style="margin-top:10px;">Doggo Box 📦</h2>
+          <p class="lead">Alt din hund har brug for — pakket med kærlighed og leveret hjem til døren hver måned.</p>
+        </div>
+        <div class="inc"><img src="assets/foodbag_a.jpg" alt=""><div><b>1 pose kvalitetsfoder</b><span>Tilpasset din hunds størrelse & race</span></div></div>
+        <div class="inc"><img src="assets/bone_a.jpg" alt=""><div><b>1 naturligt kødben</b><span>100 % naturligt — holder tænderne sunde</span></div></div>
+        <div class="inc"><img src="assets/ball_a.jpg" alt=""><div><b>1 stk legetøj</b><span>En ny overraskelse hver måned 🎁</span></div></div>
+        <div class="price-row"><span class="big">299 kr</span><span class="old">487 kr</span><span style="color:var(--ok); font-weight:800; font-size:15px;">/md</span></div>
+        <div style="text-align:center; font-size:13px; color:var(--muted); margin-top:2px;">Spar 38% · ingen binding · skift eller stop når som helst</div>
+        <button class="order" onclick="toast('🎉 Velkommen til Doggo Box! Din første kasse er på vej 📦')"><i class="ti ti-box" style="vertical-align:-2px;"></i> Start abonnement</button>
+        <div class="perks">🚚 Gratis levering &nbsp;•&nbsp; 📦 Leveres d. 1. hver måned &nbsp;•&nbsp; ⭐ 4,9 af 5</div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-shop">
+      <div class="pad">
+        <button class="back" onclick="go('market')"><i class="ti ti-chevron-left"></i> Marked</button>
+        <div class="hero">
+          <span class="tag2">DOGGO PREMIUM</span>
+          <svg class="collar-svg" width="270" height="180" viewBox="0 0 300 190">
+            <ellipse cx="150" cy="172" rx="98" ry="11" fill="rgba(60,74,90,.10)"/>
+            <path id="collarStrap" d="M35 96 Q150 20 265 96" fill="none" stroke="#7cc1ff" stroke-width="21" stroke-linecap="round"/>
+            <path d="M35 92 Q150 16 265 92" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M35 96 Q150 20 265 96" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <circle cx="60" cy="90" r="2.5" fill="rgba(0,0,0,.18)"/>
+            <circle cx="76" cy="81" r="2.5" fill="rgba(0,0,0,.18)"/>
+            <circle cx="240" cy="90" r="2.5" fill="rgba(0,0,0,.18)"/>
+            <rect x="116" y="40" width="68" height="68" rx="21" fill="#ffffff" stroke="#ffb3d2" stroke-width="3"/>
+            <g fill="#7cc1ff" transform="translate(150,78)">
+              <ellipse cx="0" cy="7" rx="13" ry="10"/>
+              <ellipse cx="-12" cy="-3" rx="5" ry="7"/>
+              <ellipse cx="12" cy="-3" rx="5" ry="7"/>
+              <ellipse cx="-5" cy="-13" rx="4.5" ry="6"/>
+              <ellipse cx="5" cy="-13" rx="4.5" ry="6"/>
+            </g>
+            <circle cx="170" cy="53" r="4.5" fill="#46c69a"/>
+            <circle cx="170" cy="53" r="8.5" fill="none" stroke="rgba(70,198,154,.4)" stroke-width="2"/>
+            <path d="M196 58 a15 15 0 0 1 0 24" fill="none" stroke="#7cc1ff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+            <path d="M203 50 a24 24 0 0 1 0 40" fill="none" stroke="#7cc1ff" stroke-width="2.5" stroke-linecap="round" opacity=".4"/>
+            <line x1="150" y1="108" x2="150" y2="121" stroke="#c9d6e2" stroke-width="2.5"/>
+            <rect id="collarTag" x="111" y="121" width="78" height="30" rx="15" fill="#7cc1ff"/>
+            <text id="engraveText" x="150" y="141" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="15" fill="#ffffff">Buster</text>
+          </svg>
+          <h3>Doggo Halsbånd</h3>
+          <p>GPS · aktivitet · søvn · puls — alt på din hund, hele døgnet.</p>
+        </div>
+
+        <div class="cust-h">Vælg farve</div>
+        <div class="swatches" id="colorSwatches">
+          <div class="swatch on" style="background:#7cc1ff" onclick="setCollarColor('#7cc1ff','Babyblå',this)" aria-label="Babyblå"></div>
+          <div class="swatch" style="background:#ff8fb8" onclick="setCollarColor('#ff8fb8','Lyserød',this)" aria-label="Lyserød"></div>
+          <div class="swatch" style="background:#46c69a" onclick="setCollarColor('#46c69a','Mint',this)" aria-label="Mint"></div>
+          <div class="swatch" style="background:#9d8ff0" onclick="setCollarColor('#9d8ff0','Lavendel',this)" aria-label="Lavendel"></div>
+          <div class="swatch" style="background:#3c4a5a" onclick="setCollarColor('#3c4a5a','Koks',this)" aria-label="Koks"></div>
+        </div>
+
+        <div class="cust-h">Størrelse</div>
+        <div class="spills" id="sizePills">
+          <div class="spill" onclick="setCollarSize('S',this)">S</div>
+          <div class="spill on" onclick="setCollarSize('M',this)">M</div>
+          <div class="spill" onclick="setCollarSize('L',this)">L</div>
+        </div>
+
+        <div class="cust-h">Gravering på navneskilt</div>
+        <input class="engrave-input" id="engraveInput" maxlength="12" placeholder="Din hunds navn" oninput="setEngrave(this.value)">
+        <div class="feat"><i class="ti ti-map-pin"></i><div><b>Live GPS-tracking</b><span>Se din hund på kortet i realtid, hvor som helst i landet.</span></div></div>
+        <div class="feat"><i class="ti ti-bell-ringing"></i><div><b>Stikker-den-af alarm</b><span>Push-besked på sekundet hvis hunden forlader zonen.</span></div></div>
+        <div class="feat"><i class="ti ti-activity-heartbeat"></i><div><b>Aktivitet & søvn</b><span>Forhindrer understimulering med daglige mål — som et Whoop til hunden.</span></div></div>
+        <div class="feat"><i class="ti ti-stethoscope"></i><div><b>Dyrlæge inkluderet</b><span>Spørg en dyrlæge i appen uden dyre konsultationer.</span></div></div>
+        <div class="feat"><i class="ti ti-battery-charging"></i><div><b>14 dages batteri</b><span>Vandtæt og let — sidder på alle halsbånd.</span></div></div>
+        <div class="price-row"><span class="big">499 kr</span><span class="old">699 kr</span></div>
+        <div style="text-align:center; font-size:13px; color:var(--muted); margin-top:2px;">+ Premium 49 kr/md · de første 30 dage gratis</div>
+        <button class="order" onclick="orderCollar()"><i class="ti ti-shopping-bag" style="vertical-align:-2px;"></i> Bestil mit halsbånd</button>
+        <div class="perks">⭐ 4,9 af 5 · 2.100+ glade hunde &nbsp;•&nbsp; 🚚 Fri fragt &nbsp;•&nbsp; ↩️ 60 dages retur</div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-vet">
+      <div class="pad">
+        <div class="vet-top">
+          <div class="av"><i class="ti ti-stethoscope"></i></div>
+          <div><div style="font-weight:800; font-size:16px;">Dyrlæge Mette</div><div style="font-size:13px; color:var(--ok); font-weight:700;">● Online nu · svarer typisk på 5 min</div></div>
+        </div>
+        <div class="chat" id="chat">
+          <div class="bub them">Hej! 🐶 Hvordan kan jeg hjælpe dig og din hund i dag?</div>
+          <div class="bub me">Min hund slikker meget på sin pote i dag</div>
+          <div class="bub them">Det kan være en lille irritation. Send mig gerne et billede af poten, så kigger jeg på den med det samme 🐾</div>
+        </div>
+        <div class="vet-box">
+          <input id="vetInput" placeholder="Stil et spørgsmål om din hund...">
+          <button id="vetSend"><i class="ti ti-send"></i></button>
+        </div>
+        <p style="text-align:center; font-size:13px; color:var(--muted); margin-top:14px;">💙 Inkluderet i Premium — spar de dyre konsultationer</p>
+      </div>
+    </section>
+
+    <section class="screen" id="s-prof">
+      <div class="pad prof">
+        <img class="big-av" id="profAv" alt="Buster">
+        <h3 id="profName">Buster 🦴</h3>
+        <div class="breed" id="profBreed">Golden retriever · 3 år · København</div>
+        <div><button class="edit-chip" onclick="openEditDog()"><i class="ti ti-edit" style="vertical-align:-2px;"></i> Rediger profil</button></div>
+        <div class="prof-stats">
+          <div><b>128</b><span>opslag</span></div>
+          <div><b>1.540</b><span>følgere</span></div>
+          <div><b>203 km</b><span>i alt</span></div>
+        </div>
+        <div class="badge"><i class="ti ti-rosette-discount-check"></i> Premium-medlem</div>
+        <div class="qlinks">
+          <div class="qlink" onclick="go('vet')"><i class="ti ti-stethoscope"></i>Dyrlæge</div>
+          <div class="qlink" onclick="go('market')"><i class="ti ti-shopping-bag"></i>Marked</div>
+          <div class="qlink" onclick="go('map')"><i class="ti ti-map-2"></i>Halsbånd</div>
+        </div>
+        <div class="grid3" id="profGrid"></div>
+        <div id="logoutWrap" style="display:none; margin-top:18px;"><button class="edit-chip" onclick="logout()"><i class="ti ti-logout" style="vertical-align:-2px;"></i> Log ud</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-editdog">
+      <div class="pad">
+        <button class="back" onclick="go('prof')"><i class="ti ti-chevron-left"></i> Profil</button>
+        <h2 class="title">Min hund</h2>
+        <p class="lead">Tilpas profilen, så appen passer til din egen hund.</p>
+        <div class="photo-pick">
+          <img id="editAv" alt="Hundens billede">
+          <button onclick="document.getElementById('photoInput').click()"><i class="ti ti-camera" style="vertical-align:-2px;"></i> Skift billede</button>
+          <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="onPhoto(event)">
+        </div>
+        <div class="field"><label>Navn</label><input id="fName" placeholder="fx Buster"></div>
+        <div class="field"><label>Race</label><input id="fBreed" placeholder="fx Golden retriever"></div>
+        <div class="field"><label>Alder</label><input id="fAge" placeholder="fx 3 år"></div>
+        <div class="field"><label>By</label><input id="fCity" placeholder="fx København"></div>
+        <button class="order" onclick="saveDogForm()">Gem profil</button>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="on" data-go="today"><i class="ti ti-sun"></i>I dag</button>
+    <button data-go="activities"><i class="ti ti-bulb"></i>Aktiviteter</button>
+    <button class="center" data-go="map"><div class="fab"><i class="ti ti-paw"></i></div></button>
+    <button data-go="feed"><i class="ti ti-users"></i>Flok</button>
+    <button data-go="prof"><i class="ti ti-dog"></i>Profil</button>
+  </nav>
+</div>
+
+<div id="authGate" class="auth-gate" style="display:none;">
+  <div class="auth-card">
+    <div class="auth-logo"><i class="ti ti-paw"></i> Doggo</div>
+    <p class="auth-tag">Hold din hund glad og velstimuleret 🐾</p>
+    <div class="auth-tabs">
+      <div class="auth-tab on" data-m="login" onclick="setAuthMode('login')">Log ind</div>
+      <div class="auth-tab" data-m="signup" onclick="setAuthMode('signup')">Opret konto</div>
+    </div>
+    <h2 id="authTitle">Log ind</h2>
+    <div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="din@email.dk" autocomplete="email"></div>
+    <div class="field"><label>Kodeord</label><input id="authPw" type="password" placeholder="mindst 4 tegn" onkeydown="if(event.key==='Enter')doAuth()"></div>
+    <div id="authSignupFields" style="display:none;"><div class="field"><label>Din hunds navn</label><input id="authDogName" placeholder="fx Buster"></div></div>
+    <div id="authErr" class="auth-err"></div>
+    <button class="order" style="margin-top:6px;" id="authSubmit" onclick="doAuth()">Log ind</button>
+    <div class="auth-switch" id="authSwitch" onclick="authSwitch()">Ny her? <b>Opret konto</b></div>
+    <div class="auth-guest" onclick="guestMode()">Fortsæt som gæst</div>
+  </div>
+</div>
+
+<input type="file" id="storyInput" accept="image/*" style="display:none" onchange="onStoryPhoto(event)">
+
+<div id="storyViewer" class="story-viewer" style="display:none;">
+  <img id="svImg" class="sv-img" alt="">
+  <div class="sv-shade"></div>
+  <div class="sv-bars" id="svBars"></div>
+  <div class="sv-head"><img id="svAv" alt=""><div><div class="nm2" id="svName"></div><div class="sub2" id="svSub"></div></div><i class="ti ti-x" onclick="closeStory()"></i></div>
+  <div class="sv-tap left" onclick="prevStory()"></div>
+  <div class="sv-tap right" onclick="nextStory()"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const G='https://images.dog.ceo/breeds/';
+const dogs=[
+  {nm:'Buster',breed:'golden retriever',place:'Fælledparken',pics:[
+    G+'retriever-golden/PXL_20220125_060304705.MP.jpg',G+'retriever-golden/n02099601_3262.jpg',
+    G+'retriever-golden/n02099601_447.jpg',G+'retriever-golden/n02099601_5188.jpg',G+'retriever-golden/n02099601_6820.jpg']},
+  {nm:'Luna',breed:'border collie',place:'Amager Strand',pics:[
+    G+'collie-border/n02106166_1460.jpg',G+'collie-border/n02106166_6512.jpg',
+    G+'collie-border/n02106166_75.jpg',G+'collie-border/niuniu.jpg',G+'collie-border/pippin0.jpg']},
+  {nm:'Sjokke',breed:'gravhund',place:'Frederiksberg Have',pics:[
+    G+'dachshund/Dash_Dachshund_With_Hat.jpg',G+'dachshund/Stretched_Dachshund.jpg',
+    G+'dachshund/dachshund-3.jpg',G+'dachshund/kaninchen-dachshund-953699_640.jpg',G+'dachshund/Dash_Dachshund_With_Hat.jpg']},
+  {nm:'Bella',breed:'labrador',place:'Dyrehaven',pics:[
+    G+'labrador/Toblerone_1.jpg',G+'labrador/n02099712_2120.jpg',
+    G+'labrador/n02099712_6345.jpg',G+'labrador/n02099712_6421.jpg',G+'labrador/n02099712_6664.jpg']},
+  {nm:'Max',breed:'fransk bulldog',place:'Søerne',pics:[
+    G+'bulldog-french/n02108915_1119.jpg',G+'bulldog-french/n02108915_11653.jpg',
+    G+'bulldog-french/n02108915_350.jpg',G+'bulldog-french/n02108915_3520.jpg',G+'bulldog-french/n02108915_6270.jpg']},
+  {nm:'Molly',breed:'cocker spaniel',place:'Utterslev Mose',pics:[
+    G+'spaniel-cocker/IMG_20181221_161745_654.jpg',G+'spaniel-cocker/n02102318_1671.jpg',
+    G+'spaniel-cocker/n02102318_8666.jpg',G+'spaniel-cocker/n02102318_9250.jpg',G+'spaniel-cocker/rosie_ball.jpg']}
+];
+const posts=[
+  {u:0,pic:1,cap:'Morgentur i solen ☀️ Buster gav den fuld gas i dag!',km:'4,2',min:'48',kcal:'312',likes:84,
+   cmts:[{n:'Luna',t:'Sikke en flot tur! 🐾'},{n:'Max',t:'Buster er bare en atlet 💪'}]},
+  {u:1,pic:1,cap:'Strandhygge med Luna 🌊 Hun elsker at jagte bølgerne.',km:'6,1',min:'1:05',kcal:'410',likes:156,
+   cmts:[{n:'Bella',t:'Misundelig på det vejr! ☀️'},{n:'Sjokke',t:'Sådan en sød pige 💕'},{n:'Molly',t:'Vi skal med næste gang!'}]},
+  {u:2,pic:1,cap:'Korte ben, langt hjerte ❤️ Sjokke gik faktisk 3 km i dag!',km:'3,0',min:'52',kcal:'180',likes:243,
+   cmts:[{n:'Buster',t:'Respekt for de små ben 😄'},{n:'Bella',t:'Hvor er han bare nuttet'}]},
+  {u:3,pic:1,cap:'Apportering på højt niveau 🎾 Bella henter ALT.',km:'5,4',min:'58',kcal:'365',likes:98,
+   cmts:[{n:'Max',t:'Lær mig det! 🙈'},{n:'Molly',t:'Verdensmester 🏆'}]}
+];
+
+const avColors=['#7cc1ff','#ffb3d2','#46c69a','#f5a623','#b65d83'];
+const sitters=[
+  {nm:'Emma L.',ini:'EL',rate:'5,0',rev:203,dist:'0,8 km',price:110,bio:'Uddannet hundeadfærdsekspert. Tager imod hvalpe og store hunde.',tags:['Hvalpe','Træning']},
+  {nm:'Sofie M.',ini:'SM',rate:'4,9',rev:128,dist:'1,2 km',price:90,bio:'Erfaren med store hunde, stor have og masser af gåture.',tags:['Have','Store hunde']},
+  {nm:'Anders K.',ini:'AK',rate:'4,8',rev:94,dist:'2,0 km',price:75,bio:'Fleksibel og glad for lange ture i skoven. Dag og aften.',tags:['Lange ture','Aften']},
+  {nm:'Mikkel T.',ini:'MT',rate:'4,7',rev:56,dist:'3,1 km',price:70,bio:'Studerende med masser af tid og kærlighed til vovser.',tags:['Billig','Weekend']}
+];
+
+const products=[
+  {n:'Premium Tørfoder',d:'Laks & ris · 12 kg',p:349,cat:'Tørfoder',img:'assets/foodbag_a.jpg'},
+  {n:'Hvalpefoder',d:'Kylling · 3 kg',p:199,cat:'Tørfoder',img:'assets/foodbag_b.jpg'},
+  {n:'Vådfoder Okse',d:'6 × 400 g',p:129,cat:'Vådfoder',img:'assets/can_a.jpg'},
+  {n:'Vådfoder Kalkun',d:'6 × 400 g',p:129,cat:'Vådfoder',img:'assets/can_b.jpg'},
+  {n:'Naturligt Kødben',d:'Okse · 100 % naturligt',p:59,cat:'Snacks',img:'assets/bone_a.jpg'},
+  {n:'Træningsgodbidder',d:'Kylling · 200 g',p:45,cat:'Snacks',img:'assets/treats_a.jpg'},
+  {n:'Plysbamse m. pivelyd',d:'Blød & vaskbar',p:79,cat:'Legetøj',img:'assets/ball_a.jpg'},
+  {n:'Bidelegetøj i gummi',d:'Ekstra slidstærkt',p:49,cat:'Legetøj',img:'assets/toy_b.jpg'}
+];
+
+let T;
+function toast(msg){const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(T); T=setTimeout(()=>t.classList.remove('show'),2600);}
+
+const titles={today:'Doggo',activities:'Aktiviteter',actdetail:'Aktivitet',feed:'Flok',map:'Tur & GPS',market:'Marked',sub:'Doggo Box',shop:'Doggo Premium',sitter:'Hundepassere',food:'Hundemad',vet:'Dyrlæge',prof:'Buster',editdog:'Min hund'};
+const subToNav={actdetail:'activities', editdog:'prof', market:'prof', sub:'prof', shop:'prof', sitter:'prof', food:'prof', vet:'prof'};
+const navBtns=document.querySelectorAll('nav button');
+function go(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='s-'+name));
+  const navName=subToNav[name]||name;
+  navBtns.forEach(b=>b.classList.toggle('on',b.dataset.go===navName));
+  document.getElementById('hdr').textContent=titles[name];
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+navBtns.forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+
+function imgTag(src,cls,alt){return `<img class="${cls||''}" src="${src}" alt="${alt||''}" onerror="this.style.background='#e7f3ff';this.removeAttribute('src')">`;}
+
+function buildStories(){
+  const el=document.getElementById('stories');
+  el.innerHTML='<div class="story" onclick="openStory(0)"><div class="ring">'+imgTag(myStory||dogs[0].pics[0],'',dogs[0].nm)+'<div class="story-add" onclick="event.stopPropagation(); addStory()"><i class="ti ti-plus"></i></div></div><span>Din story</span></div>';
+  dogs.slice(1).forEach(function(d,i){
+    el.insertAdjacentHTML('beforeend',
+      '<div class="story" onclick="openStory('+(i+1)+')"><div class="ring">'+imgTag(d.pics[0],'',d.nm)+'</div><span>'+d.nm+'</span></div>');
+  });
+}
+
+function buildFeed(){
+  const feed=document.getElementById('feed'); feed.innerHTML='';
+  posts.forEach((p,idx)=>{
+    const d=dogs[p.u];
+    const cmtHtml=p.cmts.map(c=>`<div class="c"><b>${c.n}</b> ${c.t}</div>`).join('');
+    feed.insertAdjacentHTML('beforeend',`
+      <article class="post">
+        <div class="post-top">
+          ${imgTag(d.pics[0],'',d.nm)}
+          <div><div class="nm">${d.nm}</div><div class="sub">${d.breed} · ${d.place}</div></div>
+          <div class="follow" onclick="toggleFollow(this,'${d.nm}')">Følg</div>
+        </div>
+        ${imgTag(d.pics[p.pic],'photo','opslag fra '+d.nm)}
+        <div class="route">
+          <div><b>${p.km} km</b><span>distance</span></div>
+          <div><b>${p.min}</b><span>tid</span></div>
+          <div><b>${p.kcal}</b><span>kcal</span></div>
+        </div>
+        <div class="actions">
+          <i class="ti ti-heart like" onclick="like(this,${idx})"></i><span class="heart-cnt" id="hc${idx}">${p.likes}</span>
+          <i class="ti ti-message-circle" onclick="document.getElementById('ci${idx}').focus()"></i><span class="cmt-cnt">${p.cmts.length}</span>
+          <i class="ti ti-send" style="margin-left:auto" onclick="toast('Delt med en ven 💌')"></i>
+        </div>
+        <div class="caption"><b>${d.nm}</b> ${p.cap}</div>
+        <div class="cmt-list" id="cl${idx}">${cmtHtml}</div>
+        <div class="cmt-box">
+          <input placeholder="Skriv en kommentar..." id="ci${idx}" onkeydown="if(event.key==='Enter')addCmt(${idx})">
+          <button onclick="addCmt(${idx})">Slå op</button>
+        </div>
+      </article>`);
+  });
+}
+
+window.like=function(el,idx){
+  const liked=!el.classList.contains('on');
+  el.className='ti '+(liked?'ti-heart-filled like on':'ti-heart like');
+  el.setAttribute('onclick','like(this,'+idx+')');
+  const c=document.getElementById('hc'+idx);
+  c.textContent=parseInt(c.textContent,10)+(liked?1:-1);
+  if(liked)toast('Du synes godt om 🐾');
+};
+window.toggleFollow=function(el,nm){
+  el.classList.toggle('on');
+  if(el.classList.contains('on')){el.textContent='Følger ✓'; toast('Du følger nu '+nm+' 🐶');}
+  else{el.textContent='Følg';}
+};
+window.addCmt=function(idx){
+  const inp=document.getElementById('ci'+idx); const v=inp.value.trim(); if(!v)return;
+  document.getElementById('cl'+idx).insertAdjacentHTML('beforeend',`<div class="c"><b>dig</b> ${v}</div>`);
+  inp.value=''; toast('Kommentar slået op 💬');
+};
+
+function buildProfile(){
+  const d=dogs[0];
+  const av=document.getElementById('profAv');
+  av.src=d.pics[0]; av.onerror=()=>{av.removeAttribute('src'); av.style.background='#ffe7f1';};
+  const grid=document.getElementById('profGrid'); grid.innerHTML='';
+  for(let i=0;i<6;i++)grid.insertAdjacentHTML('beforeend',imgTag(d.pics[i%d.pics.length],'','Buster'));
+}
+
+function buildSitters(){
+  const el=document.getElementById('sitterList'); el.innerHTML='';
+  sitters.forEach((s,i)=>{
+    const tags=s.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+    el.insertAdjacentHTML('beforeend',`
+      <div class="sitter">
+        <div class="row1">
+          <div class="av" style="background:${avColors[i%avColors.length]}">${s.ini}</div>
+          <div><div class="nm">${s.nm}</div>
+          <div class="meta"><i class="ti ti-star-filled"></i> ${s.rate} (${s.rev}) · ${s.dist}</div></div>
+          <div class="price">${s.price} kr<small>pr. time</small></div>
+        </div>
+        <div class="bio">${s.bio}</div>
+        <div class="foot">${tags}<button class="book" onclick="toast('Anmodning sendt til ${s.nm} 🐾')">Book</button></div>
+      </div>`);
+  });
+  document.querySelectorAll('#sitterChips .chip').forEach(c=>c.addEventListener('click',()=>{
+    document.querySelectorAll('#sitterChips .chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+  }));
+}
+
+const cart={};
+function renderFood(cat){
+  const cats=['Alle','Tørfoder','Vådfoder','Snacks','Legetøj'];
+  const chips=document.getElementById('foodChips');
+  chips.innerHTML=cats.map(c=>`<div class="chip ${c===cat?'on':''}" onclick="renderFood('${c}')">${c}</div>`).join('');
+  const grid=document.getElementById('prodGrid'); grid.innerHTML='';
+  products.forEach((p,i)=>{
+    if(cat!=='Alle'&&p.cat!==cat)return;
+    grid.insertAdjacentHTML('beforeend',`
+      <div class="prod">
+        <div class="tile"><img src="${p.img}" alt="${p.n}" onerror="this.parentNode.style.background='#e7f3ff';this.style.display='none'"></div>
+        <div class="info">
+          <div class="pn">${p.n}</div><div class="pd">${p.d}</div>
+          <div class="prow"><span class="pp">${p.p} kr</span><button class="add" onclick="addCart(${i})">+</button></div>
+        </div>
+      </div>`);
+  });
+}
+window.renderFood=renderFood;
+window.addCart=function(i){
+  cart[i]=(cart[i]||0)+1;
+  let qty=0,total=0;
+  for(const k in cart){qty+=cart[k]; total+=cart[k]*products[k].p;}
+  const bar=document.getElementById('cartBar');
+  bar.classList.add('show');
+  document.getElementById('cartText').textContent=qty+(qty===1?' vare':' varer');
+  document.getElementById('cartTotal').textContent=total+' kr';
+  toast(products[i].n+' lagt i kurv 🛒');
+};
+window.checkout=function(){
+  for(const k in cart)delete cart[k];
+  document.getElementById('cartBar').classList.remove('show');
+  toast('🎉 Bestilling afgivet — leveres i morgen!');
+};
+
+document.getElementById('vetSend').addEventListener('click',sendVet);
+document.getElementById('vetInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendVet();});
+function sendVet(){
+  const inp=document.getElementById('vetInput'); const v=inp.value.trim(); if(!v)return;
+  const chat=document.getElementById('chat');
+  chat.insertAdjacentHTML('beforeend',`<div class="bub me">${v}</div>`); inp.value='';
+  setTimeout(()=>{chat.insertAdjacentHTML('beforeend',`<div class="bub them">Tak — det undersøger jeg. Hold øje med om det fortsætter de næste par dage, ellers tager vi en videokonsultation 🩺</div>`);},900);
+}
+
+/* ---------- Stimulering ---------- */
+const acts=[
+ {id:'snus_stue',t:'Snusespil i stuen',cat:'Snus',min:10,energy:'Lav',place:'Inde',icon:'ti-search',
+  desc:'Gem små godbidder rundt i stuen og lad din hund finde dem med næsen. 10 minutters snusearbejde trætter hjernen mere end en lang gåtur.',
+  steps:['Vis hunden en godbid og bed den vente.','Gem 5-10 godbidder rundt i rummet.','Sig "søg!" og ros hver gang den finder en.'],
+  why:'Snusearbejde sænker pulsen og giver dyb mental ro.'},
+ {id:'snus_tur',t:'Snusetur',cat:'Snus',min:15,energy:'Lav',place:'Ude',icon:'ti-route',
+  desc:'En langsom tur hvor hunden selv bestemmer, hvor den vil snuse. Ingen hastværk — det handler om næsen, ikke om afstand.',
+  steps:['Find et roligt sted med mange dufte.','Lad linen være lang og løs.','Lad hunden snuse så længe den vil ved hvert sted.'],
+  why:'At snuse frit er en af de mest tilfredsstillende ting en hund kan lave.'},
+ {id:'traen_bliv',t:'Træn "bliv"',cat:'Træning',min:5,energy:'Lav',place:'Inde',icon:'ti-school',
+  desc:'Kort, fokuseret træning af "bliv". Få minutters koncentration giver god mental udmattelse.',
+  steps:['Bed hunden sidde.','Sig "bliv" og tag ét skridt tilbage.','Kom tilbage, ros og giv godbid. Øg afstanden lidt ad gangen.'],
+  why:'Træning styrker båndet mellem jer og giver hunden et job at løse.'},
+ {id:'traen_trick',t:'Lær et nyt trick: "rul"',cat:'Træning',min:10,energy:'Lav',place:'Inde',icon:'ti-rotate',
+  desc:'At lære et nyt trick er sjov hjernegymnastik. "Rul rundt" er et godt sted at starte.',
+  steps:['Få hunden til at ligge ned.','Før en godbid langs om skulderen, så den ruller.','Ros og beløn, gentag i korte sessioner.'],
+  why:'Nye tricks udfordrer hjernen og bygger selvtillid.'},
+ {id:'pusle_haandklaede',t:'Godbid i håndklæde',cat:'Puslespil',min:5,energy:'Lav',place:'Inde',icon:'ti-puzzle',
+  desc:'Rul godbidder ind i et håndklæde og lad hunden arbejde for at få dem ud. Gratis aktiveringslegetøj.',
+  steps:['Læg godbidder på et håndklæde.','Rul det sammen og slå evt. en løs knude.','Lad hunden nusse og rulle det op.'],
+  why:'Problemløsning aktiverer hjernen og holder hunden beskæftiget.'},
+ {id:'pusle_kop',t:'Find godbid under kop',cat:'Puslespil',min:8,energy:'Lav',place:'Inde',icon:'ti-bowl',
+  desc:'Klassisk bægerspil: gem en godbid under én af tre kopper og byt rundt.',
+  steps:['Stil 3 kopper på gulvet.','Gem en godbid under den ene mens hunden ser på.','Byt rundt og lad hunden vælge.'],
+  why:'Træner hukommelse og koncentration.'},
+ {id:'fys_apport',t:'Apportering',cat:'Fysisk',min:20,energy:'Høj',place:'Ude',icon:'ti-run',
+  desc:'Klassisk bold- eller pind-apportering der brænder energi af hurtigt. Perfekt til energiske hunde.',
+  steps:['Kast bolden et stykke væk.','Bed hunden hente den.','Byt bolden for en godbid og kast igen.'],
+  why:'Højintensiv fysisk motion der tilfredsstiller jagtinstinktet.'},
+ {id:'fys_trappe',t:'Trappetræning',cat:'Fysisk',min:10,energy:'Mellem',place:'Inde',icon:'ti-stairs',
+  desc:'Lad hunden løbe op og ned ad trapper efter en bold eller godbid. God konditionstræning på lidt plads.',
+  steps:['Stå nederst med en bold.','Kast den op ad trappen.','Lad hunden hente og komme tilbage. Gentag 8-10 gange.'],
+  why:'Bygger muskler og brænder energi af uden at skulle udenfor.'},
+ {id:'fys_tov',t:'Tovtrækning',cat:'Fysisk',min:10,energy:'Mellem',place:'Inde',icon:'ti-arrows-left-right',
+  desc:'En god omgang tovtrækning er både fysisk udfordring og sjov leg sammen.',
+  steps:['Tag fat i tovet og lad hunden bide.','Træk roligt frem og tilbage.','Stop på kommando ("slip") og ros.'],
+  why:'Styrker krop og bånd — og lærer impulskontrol.'},
+ {id:'ro_slikkemaatte',t:'Slikkemåtte',cat:'Ro',min:10,energy:'Lav',place:'Inde',icon:'ti-moon',
+  desc:'Smør lidt vådfoder eller hundepålæg ud på en slikkemåtte. Slikkebevægelsen er beroligende.',
+  steps:['Smør et tyndt lag pålæg på måtten.','Giv den til hunden et roligt sted.','Lad den slikke i fred.'],
+  why:'Slikning frigiver endorfiner og hjælper en urolig hund med at falde til ro.'},
+ {id:'ro_massage',t:'Rolig massage',cat:'Ro',min:8,energy:'Lav',place:'Inde',icon:'ti-heart',
+  desc:'Blide, langsomme strøg langs ryg og bryst hjælper hunden med at slappe af efter en aktiv dag.',
+  steps:['Sæt dig roligt ved hunden.','Lav langsomme strøg fra nakke mod hale.','Hold øje med at hunden nyder det.'],
+  why:'Sænker stress og styrker tilliden mellem jer.'},
+ {id:'traen_navn',t:'Navne-genkendelse',cat:'Træning',min:5,energy:'Lav',place:'Inde',icon:'ti-school',
+  desc:'Lær hunden navnet på et stykke legetøj, så den kan hente lige netop det.',
+  steps:['Vælg ét stykke legetøj og gentag navnet.','Beløn når hunden rører det.','Tilføj et stykke mere når det sidder fast.'],
+  why:'Sprogforståelse er avanceret hjernearbejde for en hund.'}
+];
+
+const ACT_TARGET=3;
+function todayKey(){const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function keyFor(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+let state={log:{}};
+try{const raw=localStorage.getItem('doggo'); if(raw)state=JSON.parse(raw);}catch(e){state={log:{}};}
+if(!state.log)state.log={};
+function saveState(){try{localStorage.setItem('doggo',JSON.stringify(state));}catch(e){}}
+function doneToday(){return state.log[todayKey()]||[];}
+function isDone(id){return doneToday().indexOf(id)>=0;}
+function toggleAct(id){
+  const k=todayKey(); const arr=state.log[k]?state.log[k].slice():[];
+  const i=arr.indexOf(id);
+  if(i>=0){arr.splice(i,1);} else {arr.push(id);}
+  if(arr.length)state.log[k]=arr; else delete state.log[k];
+  saveState();
+}
+function streakCount(){
+  let s=0; const d=new Date();
+  if(!(state.log[keyFor(d)]&&state.log[keyFor(d)].length))d.setDate(d.getDate()-1);
+  while(state.log[keyFor(d)]&&state.log[keyFor(d)].length){s++; d.setDate(d.getDate()-1);}
+  return s;
+}
+function planFor(k){
+  const seed=parseInt(k.replace(/-/g,''),10)||0;
+  const mental=acts.filter(a=>['Snus','Ro','Puslespil'].indexOf(a.cat)>=0);
+  const train=acts.filter(a=>a.cat==='Træning');
+  const phys=acts.filter(a=>a.cat==='Fysisk');
+  return [mental[seed%mental.length], train[(seed+1)%train.length], phys[(seed+2)%phys.length]];
+}
+
+function renderToday(){
+  const d=dogs[0]; const nm=myDog.name;
+  const av=document.getElementById('todayAv');
+  av.src=d.pics[0]; av.onerror=()=>{av.removeAttribute('src'); av.style.background='#ffe7f1';};
+  document.getElementById('todayHi').textContent='Hej '+nm+'! 🐾';
+  const plan=planFor(todayKey());
+  const doneN=plan.filter(a=>isDone(a.id)).length;
+  const pct=Math.round(doneN/plan.length*100);
+  const ring=document.getElementById('meterRing');
+  const C=314; ring.setAttribute('stroke-dashoffset', C-(C*pct/100));
+  document.getElementById('meterPct').textContent=pct+'%';
+  let title, text, status;
+  if(doneN===0){title='Kom i gang 🌱'; text=nm+' mangler stimulering i dag. Start med en aktivitet nedenfor.'; status='Lad os holde '+nm+' aktiv og glad i dag.';}
+  else if(doneN<plan.length){title='Godt på vej! 💪'; text=doneN+' af '+plan.length+' gjort. Bliv ved — I er næsten i mål.'; status=nm+' er på vej til en velstimuleret dag.';}
+  else{title='Perfekt dag! 🎉'; text='Alle '+plan.length+' aktiviteter gjort. '+nm+' er godt stimuleret i dag.'; status=nm+' er fuldt stimuleret i dag — flot arbejde!';}
+  document.getElementById('meterTitle').textContent=title;
+  document.getElementById('meterText').textContent=text;
+  document.getElementById('todayStatus').textContent=status;
+  const st=token?serverStreak:streakCount();
+  document.getElementById('streak').innerHTML='<i class="ti ti-flame"></i> '+st+(st===1?' dag i træk':' dage i træk');
+  const wrap=document.getElementById('todayPlan'); wrap.innerHTML='';
+  plan.forEach(a=>{
+    const done=isDone(a.id);
+    wrap.insertAdjacentHTML('beforeend',`
+      <div class="plan-item ${done?'done':''}">
+        <div class="chk" onclick="planCheck('${a.id}')"><i class="ti ti-check"></i></div>
+        <div class="pi-body" onclick="openAct('${a.id}')">
+          <div class="pi-ic"><i class="ti ${a.icon}"></i></div>
+          <div><b>${a.t}</b><span>${a.cat} · ${a.min} min · ${a.place}</span></div>
+        </div>
+      </div>`);
+  });
+}
+window.planCheck=function(id){
+  const wasDone=isDone(id);
+  toggleAct(id);
+  renderToday();
+  if(!wasDone)toast('Gjort! Buster takker 🐾');
+};
+
+let actFilter='Alle';
+function renderActivities(cat){
+  if(cat)actFilter=cat;
+  const cats=['Alle','Snus','Træning','Puslespil','Fysisk','Ro'];
+  document.getElementById('actChips').innerHTML=cats.map(c=>`<div class="chip ${c===actFilter?'on':''}" onclick="renderActivities('${c}')">${c}</div>`).join('');
+  const list=document.getElementById('actList'); list.innerHTML='';
+  acts.forEach(a=>{
+    if(actFilter!=='Alle'&&a.cat!==actFilter)return;
+    const done=isDone(a.id);
+    list.insertAdjacentHTML('beforeend',`
+      <div class="act-card" onclick="openAct('${a.id}')">
+        <div class="ac-ic"><i class="ti ${a.icon}"></i></div>
+        <div class="ac-body"><b>${a.t}</b><span>${a.cat} · ${a.min} min · ${a.energy} energi · ${a.place}</span></div>
+        ${done?'<i class="ti ti-circle-check-filled ac-done"></i>':'<i class="ti ti-chevron-right ac-chev"></i>'}
+      </div>`);
+  });
+}
+window.renderActivities=renderActivities;
+
+let currentAct=null;
+window.openAct=function(id){currentAct=id; go('actdetail'); renderActDetail();};
+function renderActDetail(){
+  const a=acts.find(x=>x.id===currentAct); if(!a)return;
+  const done=isDone(a.id);
+  document.getElementById('actDetail').innerHTML=`
+    <div class="ad-ic"><i class="ti ${a.icon}"></i></div>
+    <h2 class="title" style="margin-top:12px;">${a.t}</h2>
+    <div class="ad-meta"><span><i class="ti ti-clock" style="vertical-align:-2px;"></i> ${a.min} min</span><span><i class="ti ti-bolt" style="vertical-align:-2px;"></i> ${a.energy}</span><span><i class="ti ti-map-pin" style="vertical-align:-2px;"></i> ${a.place}</span></div>
+    <p class="ad-desc">${a.desc}</p>
+    <h3 class="sec-h">Sådan gør du</h3>
+    <ol class="ad-steps">${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+    <div class="ad-why"><i class="ti ti-bulb"></i><span>${a.why}</span></div>
+    <button class="order" onclick="markFromDetail()">${done?'<i class="ti ti-check" style="vertical-align:-2px;"></i> Gjort i dag — fortryd':'Markér som gjort'}</button>`;
+}
+window.markFromDetail=function(){
+  const wasDone=isDone(currentAct);
+  toggleAct(currentAct);
+  renderActDetail(); renderToday(); renderActivities();
+  if(!wasDone)toast('Gjort! Buster takker 🐾');
+};
+
+/* ---------- Session + Min hund (personalisering) ---------- */
+var token=localStorage.getItem('doggoToken')||'';
+var serverStreak=0;
+var myStory=localStorage.getItem('doggoStory')||'';
+const GOLD_PICS=dogs[0].pics.slice(); const GOLD0=GOLD_PICS[0];
+let myDog={name:'Buster',breed:'Golden retriever',age:'3 år',city:'København',photo:''};
+try{const r=localStorage.getItem('doggoDog'); if(r)myDog=Object.assign(myDog,JSON.parse(r));}catch(e){}
+function saveDog(){try{localStorage.setItem('doggoDog',JSON.stringify(myDog));}catch(e){}}
+function applyDog(){
+  const d=myDog;
+  dogs[0].nm=d.name; dogs[0].breed=d.breed; dogs[0].place=d.city||'';
+  dogs[0].pics=d.photo?[d.photo,d.photo,d.photo,d.photo,d.photo]:GOLD_PICS.slice();
+  titles.prof=d.name;
+  document.getElementById('profName').textContent=d.name+' 🦴';
+  document.getElementById('profBreed').textContent=[d.breed,d.age,d.city].filter(Boolean).join(' · ');
+  document.getElementById('mapTitle').textContent='Hvor er '+d.name+'? 🐾';
+  buildStories(); buildFeed(); buildProfile(); renderToday();
+}
+let tempPhoto='';
+window.openEditDog=function(){
+  document.getElementById('fName').value=myDog.name;
+  document.getElementById('fBreed').value=myDog.breed;
+  document.getElementById('fAge').value=myDog.age;
+  document.getElementById('fCity').value=myDog.city;
+  tempPhoto=myDog.photo;
+  document.getElementById('editAv').src=myDog.photo||GOLD0;
+  go('editdog');
+};
+window.onPhoto=function(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{tempPhoto=r.result; document.getElementById('editAv').src=tempPhoto;};
+  r.readAsDataURL(f);
+};
+window.saveDogForm=function(){
+  myDog.name=document.getElementById('fName').value.trim()||'Min hund';
+  myDog.breed=document.getElementById('fBreed').value.trim()||'Hund';
+  myDog.age=document.getElementById('fAge').value.trim();
+  myDog.city=document.getElementById('fCity').value.trim();
+  myDog.photo=tempPhoto||'';
+  saveDog(); applyDog();
+  const wc=document.getElementById('welcomeCard'); if(wc)wc.style.display='none';
+  go('prof'); toast('Profil gemt 🐾');
+};
+
+buildSitters(); renderFood('Alle'); renderActivities('Alle');
+applyDog();
+if(!localStorage.getItem('doggoDog'))document.getElementById('welcomeCard').style.display='flex';
+go('today');
+</script>
+
+<script>
+/* ---------- Backend-integration ---------- */
+/* API-adresse afhængig af hvor appen åbnes fra:
+   - localhost (på Mac'en)            → http://localhost:4500
+   - telefon på samme WiFi (LAN-IP)   → http://<ip>:4500
+   - offentligt link (tunnel/hosting) → PUBLIC_API */
+/* App og API serveres nu fra ÉN samlet server.
+   - Lokal preview (separat statisk server på :4321) → kald API på :4500
+   - Ellers (samlet server lokalt/LAN/tunnel/hosting) → samme origin (/api) */
+const API = (location.port==='4321') ? ('http://'+location.hostname+':4500') : '';
+async function api(path,method,body){
+  const h={'Content-Type':'application/json'};
+  if(token)h['Authorization']='Bearer '+token;
+  const res=await fetch(API+path,{method:method||'GET',headers:h,body:body?JSON.stringify(body):undefined});
+  let data={}; try{data=await res.json();}catch(e){}
+  if(!res.ok)throw new Error(data.error||'Noget gik galt');
+  return data;
+}
+
+function applySession(me){
+  if(typeof me.story==='string'){ myStory=me.story; try{ me.story?localStorage.setItem('doggoStory',me.story):localStorage.removeItem('doggoStory'); }catch(err){} }
+  if(me.dog){myDog=Object.assign(myDog,me.dog); saveDog(); applyDog();}
+  state.log[todayKey()]=me.today||[]; saveState();
+  serverStreak=me.streak||0;
+  document.getElementById('logoutWrap').style.display='block';
+  document.getElementById('welcomeCard').style.display='none';
+  renderToday(); renderActivities();
+  loadFeed();
+}
+
+/* overskriv afkrydsning så den synkroniserer til serveren */
+window.planCheck=function(id){syncToggle(id,false);};
+window.markFromDetail=function(){syncToggle(currentAct,true);};
+async function syncToggle(id,fromDetail){
+  const wasDone=isDone(id);
+  if(token){
+    try{const r=await api('/api/activity/toggle','POST',{id:id,date:todayKey()}); state.log[todayKey()]=r.today; serverStreak=r.streak; saveState();}
+    catch(e){toggleAct(id);}
+  }else{toggleAct(id);}
+  renderToday(); renderActivities();
+  if(fromDetail)renderActDetail();
+  if(!wasDone)toast('Gjort! '+myDog.name+' takker 🐾');
+}
+
+/* profil-gem → synk til server */
+const _origSaveDogForm=window.saveDogForm;
+window.saveDogForm=function(){_origSaveDogForm(); if(token)api('/api/dog','PUT',myDog).catch(function(){});};
+
+/* ---------- Feed (server) ---------- */
+async function loadFeed(){
+  if(!token)return;
+  try{
+    const d=await api('/api/feed');
+    document.getElementById('composerAv').src=dogs[0].pics[0];
+    document.getElementById('composer').style.display='flex';
+    renderServerFeed(d.posts);
+  }catch(e){}
+}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderServerFeed(posts){
+  const feed=document.getElementById('feed'); feed.innerHTML='';
+  posts.forEach(function(p){
+    const cmts=p.comments.map(function(c){return '<div class="c"><b>'+esc(c.n)+'</b> '+esc(c.t)+'</div>';}).join('');
+    const av=p.avatar?'<img src="'+p.avatar+'" alt="'+esc(p.name)+'">':'<div style="width:42px;height:42px;border-radius:50%;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;color:var(--blue-deep);flex:0 0 auto;"><i class="ti ti-paw"></i></div>';
+    const photo=p.photo?'<img class="photo" src="'+p.photo+'" alt="">':'';
+    const hasStats=!((p.km==='—'||!p.km)&&(p.min==='—'||!p.min)&&(p.kcal==='—'||!p.kcal));
+    const route=hasStats?'<div class="route"><div><b>'+esc(p.km)+' km</b><span>distance</span></div><div><b>'+esc(p.min)+'</b><span>tid</span></div><div><b>'+esc(p.kcal)+'</b><span>kcal</span></div></div>':'';
+    feed.insertAdjacentHTML('beforeend',
+      '<article class="post" data-id="'+p.id+'">'+
+        '<div class="post-top">'+av+'<div><div class="nm">'+esc(p.name)+'</div><div class="sub">'+esc(p.breed||'')+(p.place?' · '+esc(p.place):'')+'</div></div></div>'+
+        photo+
+        route+
+        '<div class="actions"><i class="ti '+(p.liked?'ti-heart-filled like on':'ti-heart like')+'" onclick="serverLike('+p.id+',this)"></i><span class="heart-cnt" id="hc_'+p.id+'">'+p.likes+'</span>'+
+          '<i class="ti ti-message-circle" onclick="document.getElementById(\'ci_'+p.id+'\').focus()"></i><span class="cmt-cnt">'+p.comments.length+'</span></div>'+
+        '<div class="caption"><b>'+esc(p.name)+'</b> '+esc(p.caption)+'</div>'+
+        '<div class="cmt-list" id="cl_'+p.id+'">'+cmts+'</div>'+
+        '<div class="cmt-box"><input placeholder="Skriv en kommentar..." id="ci_'+p.id+'" onkeydown="if(event.key===\'Enter\')serverComment('+p.id+')"><button onclick="serverComment('+p.id+')">Slå op</button></div>'+
+      '</article>');
+  });
+}
+window.serverLike=async function(id,el){
+  if(!token){toast('Log ind for at like'); return;}
+  try{const r=await api('/api/feed/like','POST',{id:id});
+    el.className='ti '+(r.liked?'ti-heart-filled like on':'ti-heart like');
+    el.setAttribute('onclick','serverLike('+id+',this)');
+    document.getElementById('hc_'+id).textContent=r.likes;
+    if(r.liked)toast('Du synes godt om 🐾');
+  }catch(e){}
+};
+window.serverComment=async function(id){
+  const inp=document.getElementById('ci_'+id); const v=inp.value.trim(); if(!v)return;
+  if(!token){toast('Log ind for at kommentere'); return;}
+  try{await api('/api/feed/comment','POST',{id:id,text:v});
+    document.getElementById('cl_'+id).insertAdjacentHTML('beforeend','<div class="c"><b>'+esc(myDog.name)+'</b> '+esc(v)+'</div>');
+    inp.value=''; toast('Kommentar slået op 💬');
+  }catch(e){}
+};
+window.sharePost=async function(){
+  const inp=document.getElementById('composerInput'); const v=inp.value.trim(); if(!v)return;
+  try{const d=await api('/api/feed','POST',{caption:v}); inp.value=''; renderServerFeed(d.posts); toast('Din tur er delt med flokken 🐾');}
+  catch(e){toast('Kunne ikke dele lige nu');}
+};
+
+/* ---------- Stories ---------- */
+let storyIdx=0, storyTimer=null;
+function downscaleImg(file, maxDim, cb){
+  const r=new FileReader();
+  r.onload=function(){
+    const img=new Image();
+    img.onload=function(){
+      let w=img.width, h=img.height;
+      if(w>=h && w>maxDim){ h=Math.round(h*maxDim/w); w=maxDim; }
+      else if(h>w && h>maxDim){ w=Math.round(w*maxDim/h); h=maxDim; }
+      try{
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        cb(cv.toDataURL('image/jpeg',0.82));
+      }catch(err){ cb(r.result); }
+    };
+    img.onerror=function(){ cb(r.result); };
+    img.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
+window.addStory=function(){ document.getElementById('storyInput').click(); };
+window.onStoryPhoto=function(e){
+  const f=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!f)return;
+  downscaleImg(f, 900, function(dataUrl){
+    myStory=dataUrl;
+    try{ localStorage.setItem('doggoStory',myStory); }catch(err){}
+    if(token) api('/api/story','POST',{photo:myStory}).catch(function(){});
+    buildStories();
+    toast('Din story er delt 🐾');
+  });
+};
+window.openStory=function(i){ storyIdx=i; document.getElementById('storyViewer').style.display='flex'; renderStory(); };
+window.closeStory=function(){ clearTimeout(storyTimer); document.getElementById('storyViewer').style.display='none'; };
+window.nextStory=function(){ if(storyIdx<dogs.length-1){storyIdx++; renderStory();} else closeStory(); };
+window.prevStory=function(){ if(storyIdx>0){storyIdx--;} renderStory(); };
+function renderStory(){
+  const d=dogs[storyIdx];
+  const src=(storyIdx===0&&myStory)?myStory:d.pics[0];
+  const img=document.getElementById('svImg');
+  img.onerror=function(){img.removeAttribute('src'); img.style.background='#2a2f36';};
+  img.src=src;
+  const av=document.getElementById('svAv'); av.onerror=function(){av.removeAttribute('src');}; av.src=src;
+  document.getElementById('svName').textContent=(storyIdx===0?'Din story':d.nm);
+  document.getElementById('svSub').textContent=d.breed||'';
+  const bars=document.getElementById('svBars'); bars.innerHTML='';
+  dogs.forEach(function(_,i){ bars.insertAdjacentHTML('beforeend','<div class="sv-bar"><div class="sv-fill" style="width:'+(i<storyIdx?100:0)+'%"></div></div>'); });
+  const cur=bars.querySelectorAll('.sv-fill')[storyIdx];
+  if(cur){ void cur.offsetWidth; cur.style.transition='width 4s linear'; cur.style.width='100%'; }
+  clearTimeout(storyTimer); storyTimer=setTimeout(window.nextStory,4200);
+}
+
+/* ---------- Halsbånd-designer ---------- */
+let collarColor='#7cc1ff', collarColorName='Babyblå', collarSize='M';
+window.setCollarColor=function(c,name,el){
+  collarColor=c; collarColorName=name;
+  document.getElementById('collarStrap').setAttribute('stroke',c);
+  document.getElementById('collarTag').setAttribute('fill',c);
+  document.querySelectorAll('#colorSwatches .swatch').forEach(function(s){s.classList.remove('on');});
+  if(el)el.classList.add('on');
+};
+window.setCollarSize=function(s,el){
+  collarSize=s;
+  document.querySelectorAll('#sizePills .spill').forEach(function(p){p.classList.remove('on');});
+  if(el)el.classList.add('on');
+};
+window.setEngrave=function(v){
+  document.getElementById('engraveText').textContent=(v&&v.trim())?v.trim():(myDog.name||'Buster');
+};
+window.orderCollar=function(){
+  const name=document.getElementById('engraveText').textContent;
+  toast('🎉 Bestilt: '+collarColorName+' · str. '+collarSize+' · gravering "'+name+'" — på vej! 📦');
+};
+function initCollar(){
+  const ei=document.getElementById('engraveInput');
+  if(ei){ ei.value=myDog.name||''; setEngrave(ei.value); }
+}
+initCollar();
+
+/* ---------- Login / opret konto ---------- */
+let authMode='login';
+function setAuthMode(m){
+  authMode=m;
+  document.getElementById('authTitle').textContent=m==='login'?'Log ind':'Opret konto';
+  document.getElementById('authSubmit').textContent=m==='login'?'Log ind':'Opret konto';
+  document.getElementById('authSignupFields').style.display=m==='signup'?'block':'none';
+  document.getElementById('authSwitch').innerHTML=m==='login'?'Ny her? <b>Opret konto</b>':'Har du en konto? <b>Log ind</b>';
+  document.getElementById('authErr').textContent='';
+  document.querySelectorAll('.auth-tab').forEach(function(t){t.classList.toggle('on',t.dataset.m===m);});
+}
+window.setAuthMode=setAuthMode;
+window.authSwitch=function(){setAuthMode(authMode==='login'?'signup':'login');};
+window.doAuth=async function(){
+  const email=document.getElementById('authEmail').value.trim();
+  const pw=document.getElementById('authPw').value;
+  const err=document.getElementById('authErr'); err.textContent='';
+  try{
+    let res;
+    if(authMode==='signup'){res=await api('/api/signup','POST',{email:email,password:pw,dogName:document.getElementById('authDogName').value.trim()||'Min hund'});}
+    else{res=await api('/api/login','POST',{email:email,password:pw});}
+    token=res.token; localStorage.setItem('doggoToken',token);
+    applySession(res); hideGate(); go('today'); toast('Velkommen! 🐾');
+  }catch(e){err.textContent=e.message;}
+};
+window.guestMode=function(){hideGate();};
+window.logout=function(){token=''; localStorage.removeItem('doggoToken'); location.reload();};
+function hideGate(){document.getElementById('authGate').style.display='none';}
+function showGate(){document.getElementById('authGate').style.display='flex';}
+
+async function boot(){
+  setAuthMode('login');
+  if(token){
+    try{const me=await api('/api/me'); applySession(me); hideGate();}
+    catch(e){token=''; localStorage.removeItem('doggoToken'); showGate();}
+  }else{showGate();}
+}
+boot();
+</script>
+</body>
+</html>

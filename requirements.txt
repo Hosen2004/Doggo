@@ -1,0 +1,2 @@
+# Doggo bruger kun Pythons standardbibliotek — ingen pakker nødvendige.
+# Filen er her, så hosting-tjenester (fx Render) genkender projektet som Python.

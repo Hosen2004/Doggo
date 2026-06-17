@@ -1,0 +1,11 @@
+{
+  "name": "Doggo",
+  "short_name": "Doggo",
+  "start_url": "./doggo.html",
+  "display": "standalone",
+  "background_color": "#f6fbff",
+  "theme_color": "#7cc1ff",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

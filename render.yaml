@@ -1,0 +1,11 @@
+# Deployment-opskrift til Render (gratis). Render læser denne fil automatisk.
+services:
+  - type: web
+    name: doggo
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python3 server/api.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
